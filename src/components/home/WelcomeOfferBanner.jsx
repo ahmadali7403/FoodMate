@@ -3,9 +3,12 @@
 import { Check, Copy, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useUIStore } from "@/store/useUIStore";
+import { useHomeImages } from "@/lib/hooks/useDiscovery";
+import { DEFAULT_HOME_IMAGES } from "@/lib/api/mappers";
 
 export function WelcomeOfferBanner({ onOrderNow }) {
   const addToast = useUIStore((s) => s.addToast);
+  const { data: homeImages = DEFAULT_HOME_IMAGES } = useHomeImages();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -21,7 +24,18 @@ export function WelcomeOfferBanner({ onOrderNow }) {
 
   return (
     <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary via-[#B80000] to-[#8C0000] p-6 sm:p-8 lg:p-10 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-2xl bg-[#141820] p-6 sm:p-8 lg:p-10 text-white shadow-lg">
+        {/* Promotional Banner Background */}
+        <img
+          src={homeImages.welcomeBanner}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#12161F]/92 via-[#12161F]/55 to-black/20 md:to-transparent"
+        />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl"
@@ -48,7 +62,7 @@ export function WelcomeOfferBanner({ onOrderNow }) {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-2 rounded-xl border border-dashed border-white/50 bg-white/10 px-4 py-2.5 text-sm font-bold tracking-wider text-white hover:bg-white/20 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-dashed border-amber-300/60 bg-black/50 backdrop-blur-sm px-4 py-2.5 text-sm font-bold tracking-wider text-white hover:bg-black/70 transition-colors shadow-sm"
             >
               <span>WELCOME30</span>
               {copied ? (
@@ -62,7 +76,7 @@ export function WelcomeOfferBanner({ onOrderNow }) {
               <button
                 type="button"
                 onClick={onOrderNow}
-                className="rounded-xl bg-surface px-5 py-2.5 text-sm font-bold text-primary shadow-sm hover:bg-pinkSoft transition-colors"
+                className="rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-sm hover:bg-amber-300 transition-colors"
               >
                 Find Food Now
               </button>

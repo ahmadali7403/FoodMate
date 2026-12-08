@@ -20,6 +20,23 @@ export function handleRestaurantsMock(endpoint, { params }) {
     return { status: 200, data: { success: true, banners: emptyArea ? [] : MOCK_BANNERS } };
   }
 
+  if (endpoint === "get_home_images.php") {
+    return {
+      status: 200,
+      data: {
+        success: true,
+        images: {
+          hero_main: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&q=80",
+          hero_main_title: "Al-Rehman Biryani",
+          hero_main_subtitle: "Special Beef & Chicken Deg",
+          hero_top_right: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&q=80",
+          hero_bottom_right: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=80",
+          welcome_banner: "/images/welcome-promo-banner.jpg",
+        },
+      },
+    };
+  }
+
   if (endpoint === "get_brands.php") {
     return { status: 200, data: { success: true, brands: emptyArea ? [] : MOCK_BRANDS } };
   }

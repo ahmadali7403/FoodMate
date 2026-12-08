@@ -6,6 +6,7 @@ import {
   getBrands,
   getCategories,
   getDeliveryCharges,
+  getHomeImages,
   getLegalPage,
   getNearbyRestaurants,
   getNearbyRestaurantsPage,
@@ -31,6 +32,14 @@ export function useBanners({ lat, lng, radius = 10 } = {}) {
   return useQuery({
     queryKey: ["banners", lat, lng, radius],
     queryFn: () => getBanners({ lat, lng, radius }),
+    staleTime: 1000 * 60 * 5,
+  });
+}
+
+export function useHomeImages() {
+  return useQuery({
+    queryKey: ["home-images"],
+    queryFn: getHomeImages,
     staleTime: 1000 * 60 * 5,
   });
 }

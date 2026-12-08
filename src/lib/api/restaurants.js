@@ -3,6 +3,7 @@ import {
   mapBanner,
   mapBrand,
   mapCategory,
+  mapHomeImages,
   mapRestaurant,
   mapVoucher,
 } from "@/lib/api/mappers";
@@ -25,6 +26,19 @@ export async function getCategories() {
 export async function getBanners({ lat, lng, radius = 10 } = {}) {
   const res = await request("banner_api.php", { params: { lat, lng, radius }, silent: true });
   return (res?.banners || res?.data || []).map(mapBanner).filter(Boolean);
+}
+
+/**
+ * Endpoint: GET /get_home_images.php
+ * Returns admin-configurable landing page images with built-in fallbacks.
+ */
+export async function getHomeImages() {
+  try {
+    const res = await request("get_home_images.php", { silent: true });
+    return mapHomeImages(res?.images || res?.data || res);
+  } catch {
+    return mapHomeImages(null);
+  }
 }
 
 /**

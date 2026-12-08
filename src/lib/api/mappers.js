@@ -4,6 +4,39 @@ export function imageUrl(path, fallback = "/images/food-placeholder.svg") {
   return resolveMediaUrl(path) || fallback;
 }
 
+export const DEFAULT_HOME_IMAGES = {
+  heroMain: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&q=80",
+  heroMainTitle: "Al-Rehman Biryani",
+  heroMainSubtitle: "Special Beef & Chicken Deg",
+  heroTopRight: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&q=80",
+  heroBottomRight: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=80",
+  welcomeBanner: "/images/welcome-promo-banner.jpg",
+};
+
+export function mapHomeImages(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  return {
+    heroMain:
+      resolveMediaUrl(src.hero_main ?? src.heroMain ?? src.hero_1) ||
+      DEFAULT_HOME_IMAGES.heroMain,
+    heroMainTitle:
+      String(src.hero_main_title ?? src.heroMainTitle ?? "").trim() ||
+      DEFAULT_HOME_IMAGES.heroMainTitle,
+    heroMainSubtitle:
+      String(src.hero_main_subtitle ?? src.heroMainSubtitle ?? "").trim() ||
+      DEFAULT_HOME_IMAGES.heroMainSubtitle,
+    heroTopRight:
+      resolveMediaUrl(src.hero_top_right ?? src.heroTopRight ?? src.hero_2) ||
+      DEFAULT_HOME_IMAGES.heroTopRight,
+    heroBottomRight:
+      resolveMediaUrl(src.hero_bottom_right ?? src.heroBottomRight ?? src.hero_3) ||
+      DEFAULT_HOME_IMAGES.heroBottomRight,
+    welcomeBanner:
+      resolveMediaUrl(src.welcome_banner ?? src.welcomeBanner ?? src.promo_banner) ||
+      DEFAULT_HOME_IMAGES.welcomeBanner,
+  };
+}
+
 export const ORDER_STATUS_MAP = {
   pending: "Pending",
   accepted: "Accepted",

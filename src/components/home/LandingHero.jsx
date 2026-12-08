@@ -1,8 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Autocomplete } from "@react-google-maps/api";
 import { useGoogleMaps } from "@/lib/hooks/useGoogleMaps";
+import { useHomeImages } from "@/lib/hooks/useDiscovery";
+import { DEFAULT_HOME_IMAGES } from "@/lib/api/mappers";
 import {
   Bike,
   Clock,
@@ -84,9 +86,52 @@ function nearestLocalityLabel(lat, lng) {
   return bestDist < 0.35 ? closest.label : "Current Location, Pakistan";
 }
 
+async function reverseGeocodePosition(lat, lng) {
+  if (
+    typeof window !== "undefined" &&
+    window.google?.maps?.Geocoder &&
+    GOOGLE_MAPS_KEY
+  ) {
+    try {
+      const geocoder = new window.google.maps.Geocoder();
+      const res = await geocoder.geocode({ location: { lat, lng } });
+      const formatted = res?.results?.[0]?.formatted_address;
+      if (formatted) return formatted;
+    } catch {
+      // Fallback to Nominatim
+    }
+  }
+
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&addressdetails=1`
+    );
+    if (res.ok) {
+      const data = await res.json();
+      const addr = data?.address;
+      const area =
+        addr?.neighbourhood ||
+        addr?.suburb ||
+        addr?.road ||
+        addr?.city_district;
+      const city = addr?.city || addr?.town || addr?.state;
+      const parts = [area, city].filter(
+        (p, idx, arr) => Boolean(p) && arr.indexOf(p) === idx
+      );
+      if (parts.length > 0) return parts.join(", ");
+    }
+  } catch {
+    // Fallback to nearest known locality
+  }
+
+  return nearestLocalityLabel(lat, lng);
+}
+
 export function LandingHero({ addressInputRef }) {
-  const { orderType, setOrderType, setLocation } = useLocationStore();
+  const { orderType, hasSelectedLocation, setOrderType, setLocation } =
+    useLocationStore();
   const addToast = useUIStore((s) => s.addToast);
+  const { data: homeImages = DEFAULT_HOME_IMAGES } = useHomeImages();
 
   const localRef = useRef(null);
   const inputRef = addressInputRef || localRef;
@@ -95,6 +140,32 @@ export function LandingHero({ addressInputRef }) {
   const [selectedCoords, setSelectedCoords] = useState(null);
   const [geoLoading, setGeoLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  // Ask browser for location permission on initial visit so user can allow early
+  useEffect(() => {
+    if (hasSelectedLocation) return;
+    if (typeof window === "undefined" || !navigator?.geolocation) return;
+    try {
+      if (window.sessionStorage.getItem("fm_geo_prompted")) return;
+      window.sessionStorage.setItem("fm_geo_prompted", "1");
+    } catch {
+      // Ignore storage restrictions
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const nextLat = pos.coords.latitude;
+        const nextLng = pos.coords.longitude;
+        const readable = await reverseGeocodePosition(nextLat, nextLng);
+        setSelectedCoords({ lat: nextLat, lng: nextLng });
+        setAddress((prev) => prev || readable);
+      },
+      () => {
+        // User denied or dismissed initial prompt; manual/button entry still works
+      },
+      { enableHighAccuracy: false, timeout: 8000 }
+    );
+  }, [hasSelectedLocation]);
 
   const handleFindFood = (e) => {
     e.preventDefault();
@@ -137,10 +208,10 @@ export function LandingHero({ addressInputRef }) {
 
     setGeoLoading(true);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
+      async (pos) => {
         const nextLat = pos.coords.latitude;
         const nextLng = pos.coords.longitude;
-        const readable = nearestLocalityLabel(nextLat, nextLng);
+        const readable = await reverseGeocodePosition(nextLat, nextLng);
         setAddress(readable);
         setSelectedCoords({ lat: nextLat, lng: nextLng });
         setGeoLoading(false);
@@ -150,10 +221,10 @@ export function LandingHero({ addressInputRef }) {
       () => {
         setGeoLoading(false);
         setErrorMsg(
-          "Location access denied. Please type your area or choose below.",
+          "Location access denied. Please allow location in browser settings or type your area below."
         );
       },
-      { enableHighAccuracy: false, timeout: 8000 },
+      { enableHighAccuracy: true, timeout: 10000 }
     );
   };
 
@@ -290,14 +361,14 @@ export function LandingHero({ addressInputRef }) {
                 <div className="col-span-7 space-y-3 sm:space-y-4">
                   <div className="relative overflow-hidden rounded-2xl border-4 border-surface shadow-xl aspect-[4/4.3]">
                     <img
-                      src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&q=80"
-                      alt="Aromatic Pakistani Biryani"
+                      src={homeImages.heroMain}
+                      alt={homeImages.heroMainTitle || "Featured Pakistani Dish"}
                       className="h-full w-full object-cover"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-3.5 text-white">
-                      <p className="text-xs font-bold">Al-Rehman Biryani</p>
+                      <p className="text-xs font-bold">{homeImages.heroMainTitle}</p>
                       <p className="text-[11px] text-white/85">
-                        Special Beef & Chicken Deg
+                        {homeImages.heroMainSubtitle}
                       </p>
                     </div>
                   </div>
@@ -307,14 +378,14 @@ export function LandingHero({ addressInputRef }) {
                 <div className="col-span-5 space-y-3 sm:space-y-4">
                   <div className="relative overflow-hidden rounded-2xl border-4 border-surface shadow-xl aspect-square">
                     <img
-                      src="https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&q=80"
+                      src={homeImages.heroTopRight}
                       alt="Sizzling Lahori Karahi"
                       className="h-full w-full object-cover"
                     />
                   </div>
                   <div className="relative overflow-hidden rounded-2xl border-4 border-surface shadow-xl aspect-[4/3.2]">
                     <img
-                      src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=80"
+                      src={homeImages.heroBottomRight}
                       alt="Charcoal Seekh Kabab & BBQ"
                       className="h-full w-full object-cover"
                     />
