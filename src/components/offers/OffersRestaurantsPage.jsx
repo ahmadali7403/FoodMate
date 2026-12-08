@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { MapPin, Percent, Tag } from "lucide-react";
-import { useNearbyRestaurants, useOffers } from "@/lib/hooks/useDiscovery";
+import { useOffers } from "@/lib/hooks/useDiscovery";
 import { useWishlist } from "@/lib/hooks/useProfile";
 import { useLocationStore } from "@/store/useLocationStore";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -20,7 +20,6 @@ export function OffersRestaurantsPage() {
   const isLoggedIn = Boolean(user?.id && token);
 
   const offersQuery = useOffers({ lat, lng, radius: 10 });
-  const nearbyQuery = useNearbyRestaurants({ lat, lng, radius: 10 });
   const { data: wishlistData } = useWishlist(user?.id, isLoggedIn);
 
   const wishlistIds = useMemo(
@@ -28,19 +27,14 @@ export function OffersRestaurantsPage() {
     [wishlistData]
   );
 
-  // Use restaurants returned from get_offers.php; if empty, show featured/discounted nearby restaurants
-  const offeredRestaurants = useMemo(() => {
-    const direct = offersQuery.data || [];
-    if (direct.length > 0 && direct[0]?.id) {
-      return direct;
-    }
-    return (nearbyQuery.data || []).filter(
-      (r) => r.isFeatured || r.featuredLabel || r.deliveryCharges === 0
-    );
-  }, [offersQuery.data, nearbyQuery.data]);
-
-  const isLoading = offersQuery.isLoading || nearbyQuery.isLoading;
-  const isError = offersQuery.isError && nearbyQuery.isError;
+  // Only show restaurants returned by get_offers.php that actually have an active offer
+  const offeredRestaurants = useMemo(
+    () =>
+      (offersQuery.data || []).filter(
+        (r) => r && r.id && (r.offerText || r.offerTitle || r.discountAmount)
+      ),
+    [offersQuery.data]
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
@@ -75,16 +69,13 @@ export function OffersRestaurantsPage() {
         </Link>
       </div>
 
-      {isLoading ? (
+      {offersQuery.isLoading ? (
         <CardGridSkeleton count={8} />
-      ) : isError ? (
+      ) : offersQuery.isError ? (
         <ErrorState
           title="Could not load offers"
           message="Please try again."
-          onRetry={() => {
-            offersQuery.refetch();
-            nearbyQuery.refetch();
-          }}
+          onRetry={() => offersQuery.refetch()}
         />
       ) : offeredRestaurants.length === 0 ? (
         <EmptyState

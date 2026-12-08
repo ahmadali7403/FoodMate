@@ -379,7 +379,7 @@ export function LocationModal() {
     try {
       await deleteAddressMutation.mutateAsync({ id, customerId: user.id });
       if (selectedAddressId === id) setSelectedAddressId(null);
-      addToast("Address deleted.", "info");
+      addToast("Address deleted.", "delete");
     } catch {
       addToast("Could not delete address.", "error");
     }

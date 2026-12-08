@@ -71,14 +71,20 @@ export function RestaurantCard({ restaurant, isWishlisted = false }) {
         />
 
         {/* Top-left Badges */}
-        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 max-w-[78%]">
+          {(restaurant.offerText || restaurant.offerTitle) && (
+            <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-white shadow-md">
+              {restaurant.offerText || restaurant.offerTitle}
+              {restaurant.voucherCode ? ` • ${restaurant.voucherCode}` : ""}
+            </span>
+          )}
           {restaurant.isHomeChef && (
             <span className="inline-flex items-center gap-1 rounded-full bg-surface/95 px-2.5 py-0.5 text-[11px] font-bold text-primary shadow-sm">
               <ChefHat className="h-3 w-3" />
               Home Chef
             </span>
           )}
-          {restaurant.isNew && !isClosed && (
+          {restaurant.isNew && !isClosed && !restaurant.offerText && (
             <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
               New
             </span>

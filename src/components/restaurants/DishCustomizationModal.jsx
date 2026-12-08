@@ -116,7 +116,6 @@ export function DishCustomizationModal({
       restaurant_id: restaurant.id,
       restaurant_name: restaurant.name,
     });
-    addToast(`${item.name} added to cart`, "success");
     onClose();
   };
 

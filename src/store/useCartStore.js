@@ -97,11 +97,15 @@ export const useCartStore = create(
       },
 
       removeItem: (cartKey) => {
+        const target = get().items.find((it) => it.cartKey === cartKey);
         const next = get().items.filter((it) => it.cartKey !== cartKey);
         if (next.length === 0) {
           set({ items: [], restaurantId: null, restaurantName: null });
         } else {
           set({ items: next });
+        }
+        if (target) {
+          useUIStore.getState().addToast(`${target.name} removed from cart`, "delete");
         }
       },
 

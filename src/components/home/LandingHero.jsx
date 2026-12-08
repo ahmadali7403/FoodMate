@@ -14,7 +14,10 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import { POPULAR_LAHORE_LOCATIONS, useLocationStore } from "@/store/useLocationStore";
+import {
+  POPULAR_LAHORE_LOCATIONS,
+  useLocationStore,
+} from "@/store/useLocationStore";
 import { useUIStore } from "@/store/useUIStore";
 
 const GOOGLE_MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY || "";
@@ -98,7 +101,9 @@ export function LandingHero({ addressInputRef }) {
     setErrorMsg("");
     const trimmed = address.trim();
     if (!trimmed) {
-      setErrorMsg("Please enter your delivery address or tap Use my current location.");
+      setErrorMsg(
+        "Please enter your delivery address or tap Use my current location.",
+      );
       inputRef.current?.focus();
       return;
     }
@@ -113,7 +118,7 @@ export function LandingHero({ addressInputRef }) {
     }
 
     const matched = POPULAR_LAHORE_LOCATIONS.find((loc) =>
-      trimmed.toLowerCase().includes(loc.shortLabel.toLowerCase())
+      trimmed.toLowerCase().includes(loc.shortLabel.toLowerCase()),
     );
 
     setLocation({
@@ -144,9 +149,11 @@ export function LandingHero({ addressInputRef }) {
       },
       () => {
         setGeoLoading(false);
-        setErrorMsg("Location access denied. Please type your area or choose below.");
+        setErrorMsg(
+          "Location access denied. Please type your area or choose below.",
+        );
       },
-      { enableHighAccuracy: false, timeout: 8000 }
+      { enableHighAccuracy: false, timeout: 8000 },
     );
   };
 
@@ -184,42 +191,19 @@ export function LandingHero({ addressInputRef }) {
             </h1>
 
             <p className="max-w-xl text-sm sm:text-base text-muted leading-relaxed">
-              Order hot biryani, sizzling karahi, smoky BBQ, and comforting home-cooked
-              meals from trusted kitchens across your neighborhood.
+              Order hot biryani, sizzling karahi, smoky BBQ, and comforting
+              home-cooked meals from trusted kitchens across your neighborhood.
             </p>
 
             {/* Delivery / Pick-up Toggle + Address Card */}
             <div className="rounded-2xl bg-surface p-3 sm:p-4 shadow-[var(--shadow-card)] border border-border/80 space-y-3">
               {/* Toggle */}
-              <div className="inline-flex rounded-xl bg-bg p-1 border border-border/60">
-                <button
-                  type="button"
-                  onClick={() => setOrderType("delivery")}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-all ${
-                    orderType === "delivery"
-                      ? "bg-primary text-white shadow-sm"
-                      : "text-muted hover:text-text"
-                  }`}
-                >
-                  <Bike className="h-3.5 w-3.5" />
-                  Delivery
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOrderType("pickup")}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-all ${
-                    orderType === "pickup"
-                      ? "bg-primary text-white shadow-sm"
-                      : "text-muted hover:text-text"
-                  }`}
-                >
-                  <ShoppingBag className="h-3.5 w-3.5" />
-                  Pick-up
-                </button>
-              </div>
 
               {/* Search Bar Form */}
-              <form onSubmit={handleFindFood} className="flex flex-col sm:flex-row gap-2.5">
+              <form
+                onSubmit={handleFindFood}
+                className="flex flex-col sm:flex-row gap-2.5"
+              >
                 <div className="flex flex-1 items-center gap-2.5 rounded-xl border border-border bg-bg px-3.5 py-2.5 focus-within:border-primary focus-within:bg-surface transition-colors">
                   <MapPin className="h-4 w-4 shrink-0 text-primary" />
                   {GOOGLE_MAPS_KEY ? (
@@ -260,7 +244,9 @@ export function LandingHero({ addressInputRef }) {
                     ) : (
                       <Crosshair className="h-3.5 w-3.5" />
                     )}
-                    <span className="hidden md:inline">Use my current location</span>
+                    <span className="hidden md:inline">
+                      Use my current location
+                    </span>
                   </button>
                 </div>
 
@@ -310,7 +296,9 @@ export function LandingHero({ addressInputRef }) {
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-3.5 text-white">
                       <p className="text-xs font-bold">Al-Rehman Biryani</p>
-                      <p className="text-[11px] text-white/85">Special Beef & Chicken Deg</p>
+                      <p className="text-[11px] text-white/85">
+                        Special Beef & Chicken Deg
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -340,8 +328,12 @@ export function LandingHero({ addressInputRef }) {
                   <Star className="h-4 w-4 fill-orange text-orange" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-text">4.9 ★ Butt Karahi</p>
-                  <p className="text-[11px] text-muted">890+ verified reviews</p>
+                  <p className="text-xs font-bold text-text">
+                    4.9 ★ Butt Karahi
+                  </p>
+                  <p className="text-[11px] text-muted">
+                    890+ verified reviews
+                  </p>
                 </div>
               </div>
 
@@ -351,8 +343,12 @@ export function LandingHero({ addressInputRef }) {
                   <Clock className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-text">25–35 min delivery</p>
-                  <p className="text-[11px] text-muted">4.8 ★ Avg. Kitchen Rating</p>
+                  <p className="text-xs font-bold text-text">
+                    25–35 min delivery
+                  </p>
+                  <p className="text-[11px] text-muted">
+                    4.8 ★ Avg. Kitchen Rating
+                  </p>
                 </div>
               </div>
             </div>

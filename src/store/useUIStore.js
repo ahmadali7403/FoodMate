@@ -23,9 +23,13 @@ export const useUIStore = create((set) => ({
 
   addToast: (message, type = "info", action = null) => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    set((state) => ({
-      toasts: [...state.toasts.slice(-3), { id, type, message, action }],
-    }));
+    set((state) => {
+      // Prevent duplicate toast with identical message
+      const filtered = state.toasts.filter((t) => t.message !== message);
+      return {
+        toasts: [...filtered.slice(-2), { id, type, message, action }],
+      };
+    });
     setTimeout(() => {
       set((state) => ({
         toasts: state.toasts.filter((t) => t.id !== id),

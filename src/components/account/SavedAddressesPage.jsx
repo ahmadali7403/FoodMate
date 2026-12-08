@@ -81,7 +81,7 @@ export function SavedAddressesPage() {
         id: confirmDeleteAddr.id,
         customerId: user.id,
       });
-      addToast("Address deleted.", "info");
+      addToast("Address deleted.", "delete");
       setConfirmDeleteAddr(null);
     } catch {
       addToast("Could not delete address.", "error");

@@ -14,21 +14,28 @@ export function ToastContainer() {
       className="fixed bottom-16 sm:bottom-5 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] sm:w-80 pointer-events-none"
     >
       {toasts.map((toast) => {
-        const icon =
-          toast.type === "success" ? (
-            <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
-          ) : toast.type === "error" ? (
-            <AlertCircle className="h-4 w-4 text-error shrink-0" />
-          ) : toast.type === "warning" ? (
-            <AlertTriangle className="h-4 w-4 text-warning shrink-0" />
-          ) : (
-            <Info className="h-4 w-4 text-primary shrink-0" />
-          );
+        const isSuccess = toast.type === "success";
+        const isDeleteOrError = toast.type === "error" || toast.type === "delete";
+        const containerCls = isSuccess
+          ? "border-success bg-success text-white"
+          : isDeleteOrError
+            ? "border-error bg-error text-white"
+            : "border-border bg-surface text-text";
+
+        const icon = isSuccess ? (
+          <CheckCircle2 className="h-4 w-4 text-white shrink-0" />
+        ) : isDeleteOrError ? (
+          <AlertCircle className="h-4 w-4 text-white shrink-0" />
+        ) : toast.type === "warning" ? (
+          <AlertTriangle className="h-4 w-4 text-warning shrink-0" />
+        ) : (
+          <Info className="h-4 w-4 text-primary shrink-0" />
+        );
 
         return (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs font-medium text-text shadow-lg animate-fade-up"
+            className={`pointer-events-auto flex items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-lg animate-fade-up ${containerCls}`}
           >
             <div className="flex items-center gap-2 min-w-0">
               {icon}
@@ -42,7 +49,7 @@ export function ToastContainer() {
                     toast.action.onClick?.();
                     removeToast(toast.id);
                   }}
-                  className="rounded-lg bg-pinkSoft px-2 py-0.5 text-[11px] font-bold text-primary hover:bg-primary hover:text-white transition-colors"
+                  className="rounded-lg bg-white/20 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/30 transition-colors"
                 >
                   {toast.action.label}
                 </button>
@@ -51,7 +58,11 @@ export function ToastContainer() {
                 type="button"
                 onClick={() => removeToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="rounded p-0.5 text-muted hover:text-text"
+                className={`rounded p-0.5 ${
+                  isSuccess || isDeleteOrError
+                    ? "text-white/80 hover:text-white"
+                    : "text-muted hover:text-text"
+                }`}
               >
                 <X className="h-3.5 w-3.5" />
               </button>

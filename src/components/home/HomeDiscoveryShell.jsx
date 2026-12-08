@@ -38,8 +38,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { formatCurrency } from "@/utils/format";
 
 export function HomeDiscoveryShell() {
-  const { lat, lng, label, orderType, setOrderType } =
-    useLocationStore();
+  const { lat, lng, label, orderType, setOrderType } = useLocationStore();
   const { user, token } = useAuthStore();
   const addItem = useCartStore((s) => s.addItem);
   const { openLocationModal, addToast } = useUIStore();
@@ -72,7 +71,10 @@ export function HomeDiscoveryShell() {
     offset: 0,
     brandId: selectedBrandId || undefined,
     homeChef: activePill === "homechef" ? true : undefined,
-    enabled: activePill === "all" || activePill === "pickup" || activePill === "homechef",
+    enabled:
+      activePill === "all" ||
+      activePill === "pickup" ||
+      activePill === "homechef",
   });
   const nearbyQuery = {
     ...nearbyPageQuery,
@@ -108,7 +110,7 @@ export function HomeDiscoveryShell() {
 
   const wishlistIds = useMemo(
     () => new Set((wishlistData?.restaurants || []).map((r) => r.id)),
-    [wishlistData]
+    [wishlistData],
   );
 
   // Reorder items from past orders
@@ -164,7 +166,6 @@ export function HomeDiscoveryShell() {
       restaurant_id: card.restaurantId,
       restaurant_name: card.restaurantName,
     });
-    addToast(`${card.name} added to cart`, "success");
   };
 
   const resetFilters = () => {
@@ -175,7 +176,10 @@ export function HomeDiscoveryShell() {
   };
 
   const hasActiveFilters =
-    activePill !== "all" || selectedBrandId !== null || openNowOnly || rating4Plus;
+    activePill !== "all" ||
+    selectedBrandId !== null ||
+    openNowOnly ||
+    rating4Plus;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-8">
@@ -192,33 +196,6 @@ export function HomeDiscoveryShell() {
             className="text-xs font-semibold text-primary hover:underline"
           >
             Change location
-          </button>
-        </div>
-
-        <div className="inline-flex self-start rounded-xl bg-surface p-1 border border-border shadow-sm">
-          <button
-            type="button"
-            onClick={() => setOrderType("delivery")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-              orderType === "delivery"
-                ? "bg-primary text-white"
-                : "text-muted hover:text-text"
-            }`}
-          >
-            <Bike className="h-3.5 w-3.5" />
-            Delivery
-          </button>
-          <button
-            type="button"
-            onClick={() => setOrderType("pickup")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-              orderType === "pickup"
-                ? "bg-primary text-white"
-                : "text-muted hover:text-text"
-            }`}
-          >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            Pick-up
           </button>
         </div>
       </div>
@@ -360,7 +337,9 @@ export function HomeDiscoveryShell() {
                   <p className="text-[11px] font-medium text-muted truncate">
                     {card.restaurantName}
                   </p>
-                  <p className="text-xs font-bold text-text truncate">{card.name}</p>
+                  <p className="text-xs font-bold text-text truncate">
+                    {card.name}
+                  </p>
                   <div className="flex items-center justify-between gap-2 pt-0.5">
                     <span className="text-xs font-bold text-primary">
                       {formatCurrency(card.price)}
@@ -406,7 +385,9 @@ export function HomeDiscoveryShell() {
                   key={brand.id}
                   type="button"
                   onClick={() =>
-                    setSelectedBrandId((prev) => (prev === brand.id ? null : brand.id))
+                    setSelectedBrandId((prev) =>
+                      prev === brand.id ? null : brand.id,
+                    )
                   }
                   className={`flex w-28 shrink-0 flex-col items-center gap-2 rounded-2xl border p-3 transition-all ${
                     selected
@@ -542,7 +523,9 @@ export function HomeDiscoveryShell() {
                 />
               ))}
             </div>
-            {(activePill === "all" || activePill === "pickup" || activePill === "homechef") &&
+            {(activePill === "all" ||
+              activePill === "pickup" ||
+              activePill === "homechef") &&
               nearbyQuery.data.length < nearbyQuery.totalCount && (
                 <div className="flex justify-center pt-4">
                   <button
@@ -551,7 +534,9 @@ export function HomeDiscoveryShell() {
                     disabled={nearbyPageQuery.isFetching}
                     className="rounded-xl border border-border bg-surface px-6 py-2.5 text-xs font-bold text-text shadow-sm hover:border-primary hover:text-primary disabled:opacity-50 transition-colors"
                   >
-                    {nearbyPageQuery.isFetching ? "Loading..." : "Load more restaurants"}
+                    {nearbyPageQuery.isFetching
+                      ? "Loading..."
+                      : "Load more restaurants"}
                   </button>
                 </div>
               )}

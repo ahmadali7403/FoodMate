@@ -14,17 +14,17 @@ export async function getProfile(userId) {
     silent: true,
   });
 
-  const rawUser = res?.user ?? res?.data ?? res;
+  const rawUser = res?.user || (res?.data && res.data.id ? res.data : res?.id ? res : null);
   return {
     success: Boolean(res?.success),
-    user: mapUser(rawUser),
+    user: rawUser ? mapUser(rawUser) : null,
   };
 }
 
 /**
  * Update the authenticated customer's profile details.
- * @param {{ user_id: string|number, name?: string, phone?: string, email?: string, avatar?: string }} payload
- * @returns {Promise<{ success: boolean, user: ReturnType<typeof mapUser>, message?: string }>}
+ * @param {FormData | { id?: string|number, user_id?: string|number, name?: string, phone?: string, email?: string, address?: string, old_password?: string, new_password?: string }} payload
+ * @returns {Promise<{ success: boolean, user: ReturnType<typeof mapUser>|null, message?: string }>}
  */
 export async function updateProfile(payload) {
   const res = await request("update_profile.php", {
@@ -33,10 +33,11 @@ export async function updateProfile(payload) {
     auth: true,
   });
 
-  const rawUser = res?.user ?? res?.data ?? res;
+  const rawUser =
+    res?.user || (res?.data && res.data.id ? res.data : null);
   return {
     success: Boolean(res?.success),
-    user: mapUser(rawUser),
+    user: rawUser ? mapUser(rawUser) : null,
     message: res?.message,
   };
 }

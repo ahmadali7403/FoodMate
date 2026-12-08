@@ -32,7 +32,7 @@ const profileSchema = z.object({
 });
 
 export function AccountProfilePage() {
-  const { user, token, setAuth } = useAuthStore();
+  const { user, token, setAuth, updateUser } = useAuthStore();
   const { openAuthModal, addToast } = useUIStore();
   const isLoggedIn = Boolean(user?.id && token);
 
@@ -132,7 +132,6 @@ export function AccountProfilePage() {
         fd.append("address", values.address);
         if (photoFile) {
           fd.append("photo", photoFile);
-          if (photoPreview) fd.append("photo_preview", photoPreview);
         }
         if (removePhoto) {
           fd.append("remove_photo", "1");
@@ -150,8 +149,20 @@ export function AccountProfilePage() {
       }
 
       const res = await updateMutation.mutateAsync(payload);
-      if (res?.user) {
+      if (res?.user && res.user.id) {
         setAuth({ user: res.user, token });
+      } else {
+        updateUser({
+          name: values.name,
+          email: values.email,
+          phone: values.phone,
+          address: values.address,
+          ...(removePhoto
+            ? { photo: null }
+            : photoPreview
+              ? { photo: photoPreview }
+              : {}),
+        });
       }
       setPhotoFile(null);
       setRemovePhoto(false);

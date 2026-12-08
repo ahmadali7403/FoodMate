@@ -109,7 +109,7 @@ function DishCard({ item, isPopular = false, isClosed, onSelect }) {
 
 export function RestaurantMenuPage({ slug }) {
   const restaurantId = parseRestaurantIdFromSlug(slug);
-  const { orderType, setOrderType } = useLocationStore();
+  const { orderType } = useLocationStore();
   const { user, token } = useAuthStore();
   const {
     items: cartItems,
@@ -371,34 +371,6 @@ export function RestaurantMenuPage({ slug }) {
                   {restaurant.address ? ` • ${restaurant.address}` : ""}
                 </p>
               </div>
-            </div>
-
-            {/* Delivery / Pick-up Toggle */}
-            <div className="inline-flex self-start sm:self-auto rounded-xl bg-bg p-1 border border-border">
-              <button
-                type="button"
-                onClick={() => setOrderType("delivery")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  orderType === "delivery"
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-muted hover:text-text"
-                }`}
-              >
-                <Bike className="h-3.5 w-3.5" />
-                Delivery
-              </button>
-              <button
-                type="button"
-                onClick={() => setOrderType("pickup")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  orderType === "pickup"
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-muted hover:text-text"
-                }`}
-              >
-                <ShoppingBag className="h-3.5 w-3.5" />
-                Pick-up
-              </button>
             </div>
           </div>
 

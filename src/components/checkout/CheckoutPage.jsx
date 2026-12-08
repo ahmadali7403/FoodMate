@@ -25,6 +25,7 @@ import {
   usePlaceOrder,
 } from "@/lib/hooks/useOrders";
 import { useAddresses } from "@/lib/hooks/useProfile";
+import { Modal } from "@/components/ui/Modal";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useCartStore } from "@/store/useCartStore";
 import { useLocationStore } from "@/store/useLocationStore";
@@ -90,7 +91,7 @@ export function CheckoutPage() {
   const { data: addressesData } = useAddresses(user?.id, isLoggedIn);
   const savedAddresses = useMemo(
     () => addressesData?.addresses || [],
-    [addressesData]
+    [addressesData],
   );
 
   const [houseNo, setHouseNo] = useState("");
@@ -106,6 +107,7 @@ export function CheckoutPage() {
   const [quoteError, setQuoteError] = useState("");
   const [quoteErrorCode, setQuoteErrorCode] = useState(null);
   const [quoting, setQuoting] = useState(false);
+  const [confirmOrderModalOpen, setConfirmOrderModalOpen] = useState(false);
   const submittingRef = useRef(false);
 
   const calculateMutation = useCalculateCheckout();
@@ -150,7 +152,7 @@ export function CheckoutPage() {
         })),
         note: it.note || "",
       })),
-    [cartItems]
+    [cartItems],
   );
 
   // Debounced server-side quote from calculate_checkout.php ONLY
@@ -180,9 +182,7 @@ export function CheckoutPage() {
         if (!cancelled) {
           setQuote(null);
           setQuoteErrorCode(err?.code || err?.error || null);
-          setQuoteError(
-            err?.message || "Could not calculate checkout quote."
-          );
+          setQuoteError(err?.message || "Could not calculate checkout quote.");
         }
       } finally {
         if (!cancelled) setQuoting(false);
@@ -313,7 +313,8 @@ export function CheckoutPage() {
           </div>
           <h1 className="text-xl font-bold text-text">Your cart is empty</h1>
           <p className="text-sm text-muted">
-            Add delicious dishes from a restaurant before proceeding to checkout.
+            Add delicious dishes from a restaurant before proceeding to
+            checkout.
           </p>
           <Link
             href="/"
@@ -348,33 +349,83 @@ export function CheckoutPage() {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
         {/* Left Column: Address, Mode, Note, Payment, Voucher */}
         <div className="lg:col-span-7 space-y-5">
-          {/* Delivery / Pick-up Toggle */}
-          <div className="rounded-2xl border border-border bg-surface p-5 shadow-[var(--shadow-card)] space-y-3">
-            <h2 className="text-sm font-bold text-text">Order Type</h2>
-            <div className="grid grid-cols-2 gap-2.5">
+          {/* Prominent Delivery / Pick-up Selection */}
+          <div className="rounded-2xl border-2 border-primary/25 bg-gradient-to-br from-pinkSoft/35 via-surface to-surface p-5 shadow-[var(--shadow-card)] space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <span className="inline-block rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                  Step 1 • Select Order Type
+                </span>
+                <h2 className="mt-1.5 text-base font-bold text-text">
+                  How would you like to receive your order?
+                </h2>
+              </div>
+              <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-primary border border-primary/30 shadow-xs">
+                Selected: {orderType === "pickup" ? "Pick-up" : "Delivery"}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => setOrderType("delivery")}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-colors ${
+                className={`animate-bounce flex items-start justify-between gap-3 rounded-2xl border-2 p-4 text-left transition-all ${
                   orderType === "delivery"
-                    ? "border-primary bg-pinkSoft text-primary"
-                    : "border-border bg-bg text-text hover:border-primary/40"
+                    ? "border-primary bg-pinkSoft/45 shadow-sm"
+                    : "border-border bg-surface hover:border-primary/40"
                 }`}
               >
-                <Bike className="h-4 w-4" />
-                Delivery
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                      orderType === "delivery"
+                        ? "bg-primary text-white"
+                        : "bg-bg text-muted"
+                    }`}
+                  >
+                    <Bike className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-text">Delivery</p>
+                    <p className="text-[11px] text-muted mt-0.5">
+                      Delivered to your doorstep
+                    </p>
+                  </div>
+                </div>
+                {orderType === "delivery" && (
+                  <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
+                )}
               </button>
+
               <button
                 type="button"
                 onClick={() => setOrderType("pickup")}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-colors ${
+                className={`animate-bounce flex items-start justify-between gap-3 rounded-2xl border-2 p-4 text-left transition-all ${
                   orderType === "pickup"
-                    ? "border-primary bg-pinkSoft text-primary"
-                    : "border-border bg-bg text-text hover:border-primary/40"
+                    ? "border-primary bg-pinkSoft/45 shadow-sm"
+                    : "border-border bg-surface hover:border-primary/40"
                 }`}
               >
-                <ShoppingBag className="h-4 w-4" />
-                Pick-up
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                      orderType === "pickup"
+                        ? "bg-primary text-white"
+                        : "bg-bg text-muted"
+                    }`}
+                  >
+                    <ShoppingBag className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-text">Self Pick-up</p>
+                    <p className="text-[11px] text-muted mt-0.5">
+                      Pick up from restaurant (Rs. 0 delivery)
+                    </p>
+                  </div>
+                </div>
+                {orderType === "pickup" && (
+                  <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
+                )}
               </button>
             </div>
           </div>
@@ -445,7 +496,9 @@ export function CheckoutPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-text">City</label>
+                  <label className="text-[11px] font-bold text-text">
+                    City
+                  </label>
                   <input
                     type="text"
                     value={city}
@@ -480,7 +533,9 @@ export function CheckoutPage() {
                   <Banknote className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-text">Cash on Delivery</p>
+                  <p className="text-xs font-bold text-text">
+                    Cash on Delivery
+                  </p>
                   <p className="text-[11px] text-muted">
                     Pay in cash when your order arrives
                   </p>
@@ -490,9 +545,9 @@ export function CheckoutPage() {
             </div>
             {isCodBlocked && (
               <div className="rounded-xl border border-error/30 bg-error/10 p-3 text-xs font-semibold text-error">
-                Cash on Delivery is currently blocked on your account. Since Cash on
-                Delivery is our only payment method, checkout is unavailable. Please
-                contact FoodMate support for assistance.
+                Cash on Delivery is currently blocked on your account. Since
+                Cash on Delivery is our only payment method, checkout is
+                unavailable. Please contact FoodMate support for assistance.
               </div>
             )}
           </div>
@@ -502,10 +557,13 @@ export function CheckoutPage() {
             <h2 className="text-sm font-bold text-text">Apply Voucher</h2>
 
             {appliedVoucher ? (
-              quote && quote.welcomeDiscountAmount > 0 && quote.promoDiscountAmount === 0 ? (
+              quote &&
+              quote.welcomeDiscountAmount > 0 &&
+              quote.promoDiscountAmount === 0 ? (
                 <div className="flex items-center justify-between rounded-xl border border-warning/40 bg-warning/10 px-4 py-2.5 text-xs">
                   <span className="font-semibold text-text">
-                    Welcome discount applied. Promo codes can&apos;t be combined with it.
+                    Welcome discount applied. Promo codes can&apos;t be combined
+                    with it.
                   </span>
                   <button
                     type="button"
@@ -552,7 +610,9 @@ export function CheckoutPage() {
                 />
                 <button
                   type="submit"
-                  disabled={!voucherInput.trim() || applyVoucherMutation.isPending}
+                  disabled={
+                    !voucherInput.trim() || applyVoucherMutation.isPending
+                  }
                   className="rounded-xl bg-text px-5 py-2 text-xs font-bold text-white hover:bg-black disabled:opacity-50"
                 >
                   {applyVoucherMutation.isPending ? "Checking..." : "Apply"}
@@ -584,7 +644,9 @@ export function CheckoutPage() {
                       {it.quantity}x {it.name}
                     </p>
                     {it.variation_name && (
-                      <p className="text-[11px] text-muted">{it.variation_name}</p>
+                      <p className="text-[11px] text-muted">
+                        {it.variation_name}
+                      </p>
                     )}
                   </div>
                   <span className="font-semibold text-text shrink-0">
@@ -675,7 +737,20 @@ export function CheckoutPage() {
 
             <button
               type="button"
-              onClick={handlePlaceOrder}
+              onClick={() => {
+                if (!canPlaceOrder) return;
+                if (
+                  orderType === "delivery" &&
+                  (!houseNo.trim() || !street.trim())
+                ) {
+                  addToast(
+                    "Please enter your House/Flat No. and Street.",
+                    "error",
+                  );
+                  return;
+                }
+                setConfirmOrderModalOpen(true);
+              }}
               disabled={!canPlaceOrder}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-bold text-white shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
             >
@@ -685,12 +760,107 @@ export function CheckoutPage() {
                   <span>Placing Order...</span>
                 </>
               ) : (
-                <span>Place Order • Cash on Delivery</span>
+                <span>
+                  Place {orderType === "pickup" ? "Pick-up" : "Delivery"} Order
+                  • Cash on Delivery
+                </span>
               )}
             </button>
           </div>
         </aside>
       </div>
+
+      {/* Final Confirmation Modal (Delivery vs Pick-up) */}
+      <Modal
+        open={confirmOrderModalOpen}
+        onClose={() => {
+          if (!placeOrderMutation.isPending) setConfirmOrderModalOpen(false);
+        }}
+        title={
+          orderType === "pickup"
+            ? "Confirm Your Pick-up Order"
+            : "Confirm Your Delivery Order"
+        }
+        subtitle="Please double-check your order type before placing"
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-pinkSoft/40 p-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
+              {orderType === "pickup" ? (
+                <ShoppingBag className="h-5 w-5" />
+              ) : (
+                <Bike className="h-5 w-5" />
+              )}
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-muted">
+                Selected Order Type
+              </p>
+              <p className="text-base font-bold text-primary">
+                {orderType === "pickup"
+                  ? "Self Pick-up (You will collect from restaurant)"
+                  : "Home Delivery (Delivered to your doorstep)"}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-border bg-bg p-3.5 text-xs space-y-1.5">
+            <div className="flex justify-between">
+              <span className="text-muted">Restaurant</span>
+              <span className="font-bold text-text">{restaurantName}</span>
+            </div>
+            {orderType === "delivery" && (
+              <div className="flex justify-between gap-4">
+                <span className="text-muted shrink-0">Address</span>
+                <span className="font-semibold text-text text-right">
+                  {[houseNo, street, city].filter(Boolean).join(", ")}
+                </span>
+              </div>
+            )}
+            <div className="flex justify-between">
+              <span className="text-muted">Payment</span>
+              <span className="font-bold text-text">Cash on Delivery</span>
+            </div>
+            {quote && (
+              <div className="flex justify-between border-t border-border pt-2 text-sm font-bold">
+                <span className="text-text">Final Total</span>
+                <span className="text-primary">
+                  {formatCurrency(quote.finalAmount)}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 pt-1">
+            <button
+              type="button"
+              disabled={placeOrderMutation.isPending}
+              onClick={() => setConfirmOrderModalOpen(false)}
+              className="rounded-xl border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-text hover:bg-bg disabled:opacity-50"
+            >
+              Change
+            </button>
+            <button
+              type="button"
+              disabled={placeOrderMutation.isPending}
+              onClick={async () => {
+                await handlePlaceOrder();
+                setConfirmOrderModalOpen(false);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-primary-hover disabled:opacity-50"
+            >
+              {placeOrderMutation.isPending && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              )}
+              <span>
+                Yes, Place {orderType === "pickup" ? "Pick-up" : "Delivery"}{" "}
+                Order
+              </span>
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
