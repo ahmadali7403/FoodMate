@@ -3,7 +3,7 @@ import { FoodMateLogo } from "@/components/brand/FoodMateLogo";
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-border bg-text text-zinc-300">
+    <footer className="mt-auto bg-text text-zinc-300">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5 space-y-3">

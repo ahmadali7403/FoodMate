@@ -1,10 +1,10 @@
-import { VouchersPage } from "@/components/offers/VouchersPage";
+import { OffersRestaurantsPage } from "@/components/offers/OffersRestaurantsPage";
 
 export const metadata = {
-  title: "Offers & Vouchers",
-  description: "Explore FoodMate discounts, welcome deals, and promo codes.",
+  title: "Restaurant Offers & Deals — FoodMate",
+  description: "Discover restaurants offering special deals and free delivery near you.",
 };
 
 export default function OffersRoute() {
-  return <VouchersPage />;
+  return <OffersRestaurantsPage />;
 }

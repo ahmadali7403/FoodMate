@@ -34,12 +34,10 @@ function normalizeFailure(payload, status) {
   return new ApiError(message, status, code, payload);
 }
 
-function isAuthBlockedResponse(status, errCode, authRequired) {
-  if (!authRequired) return false;
+function isAuthBlockedResponse(status, errCode, authRequired, silent) {
+  // Never auto-logout on silent background polls (ActiveOrderBar, Navbar wishlist, etc.)
+  if (!authRequired || silent) return false;
   if (status === 401 || errCode === "unauthorized") return true;
-  if (status === 403 && (errCode === "forbidden" || errCode === "unauthorized")) {
-    return true;
-  }
   return false;
 }
 
@@ -89,7 +87,7 @@ export async function request(
 
     if (failed) {
       const err = normalizeFailure(payload, mockRes.status);
-      if (isAuthBlockedResponse(mockRes.status, err.code, auth) && typeof window !== "undefined") {
+      if (isAuthBlockedResponse(mockRes.status, err.code, auth, silent) && typeof window !== "undefined") {
         try {
           const { useAuthStore } = await import("@/store/useAuthStore");
           const { useUIStore } = await import("@/store/useUIStore");
@@ -148,7 +146,7 @@ export async function request(
 
     if (failed) {
       const err = normalizeFailure(parsedObj, response.status);
-      if (isAuthBlockedResponse(response.status, err.code, auth) && typeof window !== "undefined") {
+      if (isAuthBlockedResponse(response.status, err.code, auth, silent) && typeof window !== "undefined") {
         try {
           const { useAuthStore } = await import("@/store/useAuthStore");
           const { useUIStore } = await import("@/store/useUIStore");

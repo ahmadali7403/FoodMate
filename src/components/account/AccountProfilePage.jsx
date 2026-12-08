@@ -205,9 +205,9 @@ export function AccountProfilePage() {
         </div>
 
         <div className="lg:col-span-9">
-          {isLoading ? (
+          {isLoading && !loadedUser ? (
             <div className="h-96 animate-pulse rounded-2xl bg-border/60" />
-          ) : isError ? (
+          ) : isError && !loadedUser ? (
             <ErrorState
               title="Could not load profile"
               message="Please try again."

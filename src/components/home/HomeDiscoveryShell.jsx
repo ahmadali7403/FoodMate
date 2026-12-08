@@ -9,7 +9,6 @@ import {
   Clock,
   MapPin,
   Plus,
-  RotateCcw,
   ShoppingBag,
   Sparkles,
   Star,
@@ -39,7 +38,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { formatCurrency } from "@/utils/format";
 
 export function HomeDiscoveryShell() {
-  const { lat, lng, label, orderType, setOrderType, clearLocation } =
+  const { lat, lng, label, orderType, setOrderType } =
     useLocationStore();
   const { user, token } = useAuthStore();
   const addItem = useCartStore((s) => s.addItem);
@@ -193,14 +192,6 @@ export function HomeDiscoveryShell() {
             className="text-xs font-semibold text-primary hover:underline"
           >
             Change location
-          </button>
-          <button
-            type="button"
-            onClick={clearLocation}
-            className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] font-medium text-muted hover:text-text"
-          >
-            <RotateCcw className="h-3 w-3" />
-            Landing
           </button>
         </div>
 

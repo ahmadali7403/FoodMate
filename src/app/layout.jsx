@@ -31,11 +31,11 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${poppins.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-bg text-text">
+    <html lang="en" className={`${poppins.variable} antialiased`}>
+      <body className="min-h-screen flex flex-col bg-bg text-text">
         <AppProviders>
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 overflow-x-clip">{children}</main>
           <Footer />
         </AppProviders>
       </body>

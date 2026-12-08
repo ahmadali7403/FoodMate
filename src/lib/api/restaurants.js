@@ -124,12 +124,20 @@ export async function getBrands() {
  * Params: none
  * Response fields: { success, offers: [{ id, code, title, description, ... }] }
  */
-export async function getOffers() {
+/**
+ * Endpoint: GET /get_offers.php
+ * Params: { lat, lng, radius }
+ * Response fields: { success, offers: [...] } (or { restaurants: [...] })
+ */
+export async function getOffers({ lat, lng, radius = 10 } = {}) {
   try {
-    const res = await request("get_offers.php", { silent: true });
-    return (res?.offers || res?.data || []).map(mapVoucher).filter(Boolean);
+    const res = await request("get_offers.php", {
+      params: { lat, lng, radius },
+      silent: true,
+    });
+    const rawList = res?.restaurants || res?.offers || res?.data || [];
+    return rawList.map(mapRestaurant).filter(Boolean);
   } catch {
-    // Server returns { success: false, offers: [] } when no offers are active
     return [];
   }
 }

@@ -36,16 +36,17 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   background-color: var(--fm-bg);
   color: var(--fm-text);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-/* Custom sleek scrollbar */
+/* Custom sleek vertical scrollbar (no unwanted horizontal scrollbar line) */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(117, 117, 117, 0.35) transparent;
@@ -53,7 +54,7 @@ body {
 
 *::-webkit-scrollbar {
   width: 6px;
-  height: 6px;
+  height: 0px;
 }
 
 *::-webkit-scrollbar-track {

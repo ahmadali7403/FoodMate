@@ -70,13 +70,16 @@ async function forwardRequest(request, context) {
             delete parsed.token;
           }
           parsed.user.has_token = true;
+          const isHttps =
+            request.headers.get("x-forwarded-proto") === "https" ||
+            request.nextUrl?.protocol === "https:";
           const res = NextResponse.json(parsed, { status: upstream.status });
           res.cookies.set({
             name: COOKIE_NAME,
             value: token,
             httpOnly: true,
             sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
+            secure: isHttps,
             path: "/",
             maxAge: 60 * 60 * 24 * 30,
           });

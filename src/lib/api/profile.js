@@ -9,8 +9,9 @@ import { mapUser } from "./mappers";
 export async function getProfile(userId) {
   const res = await request("profile_get.php", {
     method: "GET",
-    params: { user_id: userId },
+    params: { id: userId },
     auth: true,
+    silent: true,
   });
 
   const rawUser = res?.user ?? res?.data ?? res;

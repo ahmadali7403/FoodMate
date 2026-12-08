@@ -18,13 +18,16 @@ export async function POST(request) {
         { status: 400 }
       );
     }
+    const isHttps =
+      request.headers.get("x-forwarded-proto") === "https" ||
+      request.nextUrl?.protocol === "https:";
     const res = NextResponse.json({ success: true });
     res.cookies.set({
       name: COOKIE_NAME,
       value: body.token,
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       path: "/",
       maxAge: 60 * 60 * 24 * 30,
     });

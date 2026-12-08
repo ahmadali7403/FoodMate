@@ -118,10 +118,11 @@ export function useBrands() {
   });
 }
 
-export function useOffers() {
+export function useOffers({ lat, lng, radius = 10 } = {}) {
   return useQuery({
-    queryKey: ["offers"],
-    queryFn: getOffers,
+    queryKey: ["offers", lat, lng, radius],
+    queryFn: () => getOffers({ lat, lng, radius }),
+    enabled: Boolean(lat != null && lng != null),
     staleTime: 1000 * 60 * 5,
   });
 }
