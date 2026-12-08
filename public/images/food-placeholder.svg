@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" fill="none">
+  <rect width="600" height="400" fill="#F3EFE9"/>
+  <circle cx="300" cy="200" r="96" fill="#FFFFFF" stroke="#E7E2DA" stroke-width="4"/>
+  <circle cx="300" cy="200" r="70" fill="#FFF2EE"/>
+  <path d="M265 185C265 166 281 150 300 150C319 150 335 166 335 185H265Z" fill="#E84A27" opacity="0.9"/>
+  <rect x="255" y="191" width="90" height="10" rx="5" fill="#18181B" opacity="0.8"/>
+  <path d="M275 222H325" stroke="#71717A" stroke-width="5" stroke-linecap="round"/>
+  <text x="300" y="330" text-anchor="middle" fill="#71717A" font-family="system-ui, sans-serif" font-size="16" font-weight="600">Food Mate</text>
+</svg>

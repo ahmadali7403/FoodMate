@@ -1,26 +1,144 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --fm-primary: #d40000;
+  --fm-primary-hover: #b80000;
+  --fm-pink-soft: #fbd9de;
+  --fm-orange: #ffa500;
+  --fm-bg: #f9f9f9;
+  --fm-surface: #ffffff;
+  --fm-text: #212121;
+  --fm-muted: #757575;
+  --fm-border: #e0e0e0;
+  --fm-success: #4caf50;
+  --fm-error: #f44336;
+  --fm-warning: #ffc107;
+  --shadow-card: 0 2px 10px -2px rgba(33, 33, 33, 0.06), 0 1px 3px 0 rgba(33, 33, 33, 0.04);
+  --shadow-elevated: 0 12px 30px -8px rgba(33, 33, 33, 0.14), 0 4px 12px -4px rgba(33, 33, 33, 0.06);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--fm-primary);
+  --color-primary-hover: var(--fm-primary-hover);
+  --color-pinkSoft: var(--fm-pink-soft);
+  --color-orange: var(--fm-orange);
+  --color-bg: var(--fm-bg);
+  --color-surface: var(--fm-surface);
+  --color-text: var(--fm-text);
+  --color-muted: var(--fm-muted);
+  --color-border: var(--fm-border);
+  --color-success: var(--fm-success);
+  --color-error: var(--fm-error);
+  --color-warning: var(--fm-warning);
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--fm-bg);
+  color: var(--fm-text);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Custom sleek scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(117, 117, 117, 0.35) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(117, 117, 117, 0.32);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(212, 0, 0, 0.55);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes modalDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-drop {
+  animation: modalDrop 160ms ease-out forwards;
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-slide {
+  animation: drawerSlideIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .print-receipt-area,
+  .print-receipt-area * {
+    visibility: visible !important;
+  }
+  .print-receipt-area {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 24px !important;
+  }
+  .print-hidden {
+    display: none !important;
+  }
 }

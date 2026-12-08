@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#F3EFE9"/>
+  <rect x="260" y="120" width="280" height="180" rx="20" fill="#FFFFFF" stroke="#E7E2DA" stroke-width="4"/>
+  <path d="M280 180L310 135H490L520 180H280Z" fill="#E84A27" opacity="0.9"/>
+  <rect x="335" y="210" width="130" height="90" rx="8" fill="#FFF2EE" stroke="#E84A27" stroke-width="2"/>
+  <text x="400" y="355" text-anchor="middle" fill="#52525B" font-family="system-ui, sans-serif" font-size="18" font-weight="600">Food Mate Partner Kitchen</text>
+</svg>
