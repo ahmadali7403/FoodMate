@@ -1,5 +1,6 @@
 import { request } from "@/lib/api/http";
 import {
+  mapAuthBanner,
   mapBanner,
   mapBrand,
   mapCategory,
@@ -38,6 +39,19 @@ export async function getHomeImages() {
     return mapHomeImages(res?.images || res?.data || res);
   } catch {
     return mapHomeImages(null);
+  }
+}
+
+/**
+ * Endpoint: GET /get_auth_banner.php
+ * Returns admin-configurable Login / Sign Up / OTP modal banner and copy with built-in fallbacks.
+ */
+export async function getAuthBanner() {
+  try {
+    const res = await request("get_auth_banner.php", { silent: true });
+    return mapAuthBanner(res?.auth || res?.banner || res?.data || res);
+  } catch {
+    return mapAuthBanner(null);
   }
 }
 

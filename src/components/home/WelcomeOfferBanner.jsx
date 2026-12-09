@@ -24,13 +24,13 @@ export function WelcomeOfferBanner({ onOrderNow }) {
 
   return (
     <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-2xl bg-[#141820] p-6 sm:p-8 lg:p-10 text-white shadow-lg">
+      <div className="group relative overflow-hidden rounded-2xl bg-[#141820] p-6 sm:p-8 lg:p-10 text-white shadow-lg">
         {/* Promotional Banner Background */}
         <img
           src={homeImages.welcomeBanner}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right transition-transform duration-500 ease-out group-hover:scale-105"
         />
         <div
           aria-hidden="true"

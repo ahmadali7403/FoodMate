@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  getAuthBanner,
   getBanners,
   getBrands,
   getCategories,
@@ -40,6 +41,14 @@ export function useHomeImages() {
   return useQuery({
     queryKey: ["home-images"],
     queryFn: getHomeImages,
+    staleTime: 1000 * 60 * 5,
+  });
+}
+
+export function useAuthBanner() {
+  return useQuery({
+    queryKey: ["auth-banner"],
+    queryFn: getAuthBanner,
     staleTime: 1000 * 60 * 5,
   });
 }

@@ -13,6 +13,19 @@ export const DEFAULT_HOME_IMAGES = {
   welcomeBanner: "/images/welcome-promo-banner.jpg",
 };
 
+export const DEFAULT_AUTH_BANNER = {
+  authBanner: null,
+  authBadge: "Welcome Offer",
+  authTitle: "Sign up and get 30% off your first 3 orders",
+  authSubtitle:
+    "Order from your favorite Pakistani restaurants and home chefs with fast delivery and Cash on Delivery.",
+  authBullets: [
+    "Automatic 30% off first 3 orders",
+    "Save Home & Work addresses",
+    "Live order tracking & restaurant chat",
+  ],
+};
+
 export function mapHomeImages(raw) {
   const src = raw && typeof raw === "object" ? raw : {};
   return {
@@ -34,6 +47,32 @@ export function mapHomeImages(raw) {
     welcomeBanner:
       resolveMediaUrl(src.welcome_banner ?? src.welcomeBanner ?? src.promo_banner) ||
       DEFAULT_HOME_IMAGES.welcomeBanner,
+  };
+}
+
+export function mapAuthBanner(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const rawBullets = src.auth_bullets ?? src.authBullets;
+  const parsedBullets = Array.isArray(rawBullets)
+    ? rawBullets.map((b) => String(b ?? "").trim()).filter(Boolean)
+    : [];
+
+  return {
+    authBanner:
+      resolveMediaUrl(
+        src.auth_banner ?? src.authBanner ?? src.login_banner ?? src.loginBanner ?? src.banner ?? src.image
+      ) || DEFAULT_AUTH_BANNER.authBanner,
+    authBadge:
+      String(src.auth_badge ?? src.authBadge ?? src.badge ?? "").trim() ||
+      DEFAULT_AUTH_BANNER.authBadge,
+    authTitle:
+      String(src.auth_title ?? src.authTitle ?? src.title ?? "").trim() ||
+      DEFAULT_AUTH_BANNER.authTitle,
+    authSubtitle:
+      String(src.auth_subtitle ?? src.authSubtitle ?? src.subtitle ?? "").trim() ||
+      DEFAULT_AUTH_BANNER.authSubtitle,
+    authBullets:
+      parsedBullets.length > 0 ? parsedBullets : DEFAULT_AUTH_BANNER.authBullets,
   };
 }
 

@@ -16,6 +16,7 @@ export const API_ENDPOINTS = {
   categories: "/categories.php",
   banners: "/banner_api.php",
   homeImages: "/get_home_images.php",
+  authBanner: "/get_auth_banner.php",
   restaurantsNearby: "/restaurants_nearby.php",
   topRestaurants: "/get_top_restaurants.php",
   newRestaurants: "/new_restaurants_get.php",

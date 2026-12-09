@@ -7,6 +7,8 @@ import {
   ArrowLeft,
   Bike,
   ChefHat,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Flame,
   Heart,
@@ -41,7 +43,7 @@ import {
   parseRestaurantIdFromSlug,
 } from "@/utils/format";
 
-function DishCard({ item, isPopular = false, isClosed, onSelect }) {
+function DishCard({ item, isPopular = false, isClosed, onSelect, className = "" }) {
   const displayPrice = Number(item.price ?? 0);
 
   return (
@@ -55,7 +57,7 @@ function DishCard({ item, isPopular = false, isClosed, onSelect }) {
           onSelect(item);
         }
       }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-card)] hover:border-primary/40 hover:shadow-md transition-all cursor-pointer"
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-card)] hover:border-primary/40 hover:shadow-md transition-all cursor-pointer ${className}`}
     >
       <div className="relative h-36 w-full overflow-hidden bg-bg">
         <img
@@ -103,6 +105,137 @@ function DishCard({ item, isPopular = false, isClosed, onSelect }) {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function AutoScrollRow({
+  enabled,
+  showArrows = false,
+  arrowStepPx = 260,
+  pauseDelayMs = 2500,
+  className = "",
+  children,
+}) {
+  const containerRef = useRef(null);
+  const pausedRef = useRef(false);
+  const resumeTimerRef = useRef(null);
+  const [hasOverflow, setHasOverflow] = useState(false);
+
+  const pause = (delay = pauseDelayMs) => {
+    pausedRef.current = true;
+    if (resumeTimerRef.current) {
+      clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
+    }
+    if (delay > 0) {
+      resumeTimerRef.current = setTimeout(() => {
+        pausedRef.current = false;
+      }, delay);
+    }
+  };
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const checkOverflow = () => {
+      setHasOverflow(el.scrollWidth > el.clientWidth + 4);
+    };
+    checkOverflow();
+
+    const ro = new ResizeObserver(checkOverflow);
+    ro.observe(el);
+    window.addEventListener("resize", checkOverflow);
+
+    if (!enabled) {
+      return () => {
+        ro.disconnect();
+        window.removeEventListener("resize", checkOverflow);
+      };
+    }
+
+    let rafId = null;
+    let lastTime = performance.now();
+    let direction = 1;
+    let edgePauseUntil = 0;
+    const speedPxPerSec = 36;
+
+    const step = (now) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll > 4 && !pausedRef.current && now >= edgePauseUntil) {
+        const nextLeft = el.scrollLeft + direction * speedPxPerSec * dt;
+        if (nextLeft >= maxScroll) {
+          el.scrollLeft = maxScroll;
+          direction = -1;
+          edgePauseUntil = now + 1100;
+        } else if (nextLeft <= 0) {
+          el.scrollLeft = 0;
+          direction = 1;
+          edgePauseUntil = now + 1100;
+        } else {
+          el.scrollLeft = nextLeft;
+        }
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", checkOverflow);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
+  }, [enabled]);
+
+  const scrollByAmount = (delta) => {
+    const el = containerRef.current;
+    if (!el) return;
+    pause(3000);
+    el.scrollBy({ left: delta, behavior: "smooth" });
+  };
+
+  return (
+    <div className="relative group/scroll">
+      {showArrows && enabled && hasOverflow && (
+        <button
+          type="button"
+          onClick={() => scrollByAmount(-arrowStepPx)}
+          aria-label="Scroll left"
+          className="absolute left-1 top-1/2 -translate-y-1/2 z-10 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-border bg-surface/95 text-text shadow-md hover:bg-primary hover:text-white hover:border-primary transition-colors"
+        >
+          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
+        </button>
+      )}
+
+      <div
+        ref={containerRef}
+        onMouseEnter={() => pause(0)}
+        onMouseLeave={() => pause(800)}
+        onTouchStart={() => pause(0)}
+        onTouchEnd={() => pause(pauseDelayMs)}
+        onPointerDown={() => pause(pauseDelayMs)}
+        onWheel={() => pause(pauseDelayMs)}
+        className={`flex-nowrap ${className}`}
+      >
+        {children}
+      </div>
+
+      {showArrows && enabled && hasOverflow && (
+        <button
+          type="button"
+          onClick={() => scrollByAmount(arrowStepPx)}
+          aria-label="Scroll right"
+          className="absolute right-1 top-1/2 -translate-y-1/2 z-10 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-border bg-surface/95 text-text shadow-md hover:bg-primary hover:text-white hover:border-primary transition-colors"
+        >
+          <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
+        </button>
+      )}
     </div>
   );
 }
@@ -448,7 +581,12 @@ export function RestaurantMenuPage({ slug }) {
               </div>
 
               {filteredCategories.length > 0 && (
-                <div className="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
+                <AutoScrollRow
+                  enabled={filteredCategories.length > 4}
+                  showArrows
+                  arrowStepPx={200}
+                  className="flex items-center gap-2 overflow-x-auto pb-0.5 px-1 no-scrollbar"
+                >
                   {filteredCategories.map((cat) => {
                     const active = (activeCatId ?? filteredCategories[0]?.id) === cat.id;
                     return (
@@ -466,7 +604,7 @@ export function RestaurantMenuPage({ slug }) {
                       </button>
                     );
                   })}
-                </div>
+                </AutoScrollRow>
               )}
             </div>
 
@@ -477,17 +615,40 @@ export function RestaurantMenuPage({ slug }) {
                   <Flame className="h-5 w-5 text-orange" />
                   <h2 className="text-lg font-bold text-text">Popular Dishes</h2>
                 </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-                  {popularItems.map((item) => (
-                    <DishCard
-                      key={`pop-${item.id}`}
-                      item={item}
-                      orderType={orderType}
-                      isClosed={isClosed}
-                      onSelect={setSelectedDish}
-                    />
-                  ))}
-                </div>
+                {popularItems.length > 4 ? (
+                  <AutoScrollRow
+                    enabled
+                    showArrows
+                    className="flex items-stretch gap-4 overflow-x-auto pb-2 px-1 no-scrollbar"
+                  >
+                    {popularItems.map((item) => (
+                      <div
+                        key={`pop-${item.id}`}
+                        className="w-[210px] sm:w-[225px] shrink-0 flex"
+                      >
+                        <DishCard
+                          item={item}
+                          orderType={orderType}
+                          isClosed={isClosed}
+                          onSelect={setSelectedDish}
+                          className="w-full"
+                        />
+                      </div>
+                    ))}
+                  </AutoScrollRow>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                    {popularItems.map((item) => (
+                      <DishCard
+                        key={`pop-${item.id}`}
+                        item={item}
+                        orderType={orderType}
+                        isClosed={isClosed}
+                        onSelect={setSelectedDish}
+                      />
+                    ))}
+                  </div>
+                )}
               </section>
             )}
 
@@ -522,17 +683,40 @@ export function RestaurantMenuPage({ slug }) {
                     <h2 className="text-lg font-bold text-text border-b border-border pb-2">
                       {cat.name}
                     </h2>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-                      {cat.items.map((item) => (
-                        <DishCard
-                          key={item.id}
-                          item={item}
-                          isPopular={popularIds.has(item.id)}
-                          isClosed={isClosed}
-                          onSelect={setSelectedDish}
-                        />
-                      ))}
-                    </div>
+                    {cat.items.length > 4 ? (
+                      <AutoScrollRow
+                        enabled
+                        showArrows
+                        className="flex items-stretch gap-4 overflow-x-auto pb-2 px-1 no-scrollbar"
+                      >
+                        {cat.items.map((item) => (
+                          <div
+                            key={item.id}
+                            className="w-[210px] sm:w-[225px] shrink-0 flex"
+                          >
+                            <DishCard
+                              item={item}
+                              isPopular={popularIds.has(item.id)}
+                              isClosed={isClosed}
+                              onSelect={setSelectedDish}
+                              className="w-full"
+                            />
+                          </div>
+                        ))}
+                      </AutoScrollRow>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                        {cat.items.map((item) => (
+                          <DishCard
+                            key={item.id}
+                            item={item}
+                            isPopular={popularIds.has(item.id)}
+                            isClosed={isClosed}
+                            onSelect={setSelectedDish}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </section>
                 ))}
               </div>

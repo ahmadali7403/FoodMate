@@ -46,6 +46,20 @@ body {
   overflow-x: clip;
 }
 
+@layer base {
+  img {
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 350ms ease;
+    will-change: transform;
+  }
+
+  img:hover,
+  .group:hover img {
+    transform: scale(1.05);
+    filter: brightness(1.04) saturate(1.06);
+  }
+}
+
 /* Custom sleek vertical scrollbar (no unwanted horizontal scrollbar line) */
 * {
   scrollbar-width: thin;

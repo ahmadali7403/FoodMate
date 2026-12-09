@@ -56,6 +56,19 @@ export const MOCK_MENU_ITEMS = [
   makeItem(114, 1, 3, "Desserts & Drinks", "Special Zafrani Zarda", 320, IMG_DESSERT),
   makeItem(115, 1, 3, "Desserts & Drinks", "Peshawari Kheer", 280, IMG_DESSERT),
   makeItem(116, 1, 3, "Desserts & Drinks", "Mint Margarita", 220, IMG_DRINK),
+  // Extra dummy food categories & items for Restaurant 1 to test category auto-scroll (> 4 categories)
+  makeItem(117, 1, 101, "Zinger & Burgers", "Crispy Zinger Burger", 540, IMG_BURGER, { is_popular: true }),
+  makeItem(118, 1, 101, "Zinger & Burgers", "Double Patty Smash Burger", 780, IMG_BURGER),
+  makeItem(119, 1, 102, "Desi Karahi", "Special Chicken Karahi (Half)", 1450, IMG_KARAHI),
+  makeItem(120, 1, 102, "Desi Karahi", "Mutton Makhni Karahi (Half)", 2350, IMG_KARAHI),
+  makeItem(121, 1, 103, "Charcoal BBQ", "Chicken Tikka Chest Piece", 420, IMG_BBQ),
+  makeItem(122, 1, 103, "Charcoal BBQ", "Malai Boti Skewers (6 pcs)", 690, IMG_BBQ),
+  makeItem(123, 1, 104, "Paratha Rolls", "Chicken Chutney Paratha Roll", 360, IMG_BBQ),
+  makeItem(124, 1, 104, "Paratha Rolls", "Beef Bihari Mayo Roll", 430, IMG_BBQ),
+  makeItem(125, 1, 105, "Pizza & Fries", "Fajita Cheese Pan Pizza (Medium)", 1250, IMG_PIZZA),
+  makeItem(126, 1, 105, "Pizza & Fries", "Loaded Masala Fries", 350, IMG_BURGER),
+  makeItem(127, 1, 106, "Chinese & Noodles", "Chicken Chow Mein Bowl", 720, IMG_CHINESE),
+  makeItem(128, 1, 107, "Nihari & Haleem", "Special Beef Nalli Nihari", 950, IMG_NIHARI),
 
   // Restaurant 2: Butt Karahi (16 items)
   makeItem(201, 2, 4, "Desi Ghee Karahi", "Butt Special Mutton Karahi", 2650, IMG_KARAHI, {
@@ -114,3 +127,98 @@ export const MOCK_MENU_ITEMS = [
   makeItem(1001, 10, 16, "Biryani", "Student Special Chicken Biryani", 440, IMG_BIRYANI),
   makeItem(1101, 11, 17, "Bakery", "Belgian Chocolate Fudge Cake (1 lb)", 1350, IMG_DESSERT, { is_popular: true }),
 ];
+
+// Add demo categories & dishes across every restaurant (1..11) so category auto-scroll & menu browsing can be tested everywhere.
+const DEMO_CATEGORIES_POOL = [
+  {
+    offset: 1,
+    name: "Zinger & Burgers",
+    items: [
+      { name: "Crispy Zinger Burger", price: 540, photo: IMG_BURGER, is_popular: true },
+      { name: "Double Smash Beef Burger", price: 780, photo: IMG_BURGER },
+    ],
+  },
+  {
+    offset: 2,
+    name: "Signature Biryani",
+    items: [
+      { name: "Special Chicken Biryani", price: 480, photo: IMG_BIRYANI, is_popular: true },
+      { name: "Beef Nalli Biryani", price: 690, photo: IMG_BIRYANI },
+    ],
+  },
+  {
+    offset: 3,
+    name: "Desi Karahi",
+    items: [
+      { name: "Chicken Makhni Karahi", price: 1550, photo: IMG_KARAHI },
+      { name: "Mutton Shinwari Karahi", price: 2450, photo: IMG_KARAHI },
+    ],
+  },
+  {
+    offset: 4,
+    name: "Charcoal BBQ",
+    items: [
+      { name: "Chicken Tikka Chest", price: 420, photo: IMG_BBQ },
+      { name: "Malai Boti Skewers", price: 690, photo: IMG_BBQ },
+    ],
+  },
+  {
+    offset: 5,
+    name: "Paratha Rolls",
+    items: [
+      { name: "Chicken Chutney Roll", price: 360, photo: IMG_BBQ },
+      { name: "Beef Bihari Mayo Roll", price: 430, photo: IMG_BBQ },
+    ],
+  },
+  {
+    offset: 6,
+    name: "Pizza & Fries",
+    items: [
+      { name: "Chicken Fajita Pizza (Medium)", price: 1250, photo: IMG_PIZZA },
+      { name: "Loaded Masala Fries", price: 350, photo: IMG_BURGER },
+    ],
+  },
+  {
+    offset: 7,
+    name: "Chinese & Noodles",
+    items: [
+      { name: "Chicken Chow Mein", price: 720, photo: IMG_CHINESE },
+      { name: "Egg Fried Rice & Manchurian", price: 790, photo: IMG_CHINESE },
+    ],
+  },
+  {
+    offset: 8,
+    name: "Desserts & Drinks",
+    items: [
+      { name: "Special Shahi Kheer", price: 290, photo: IMG_DESSERT },
+      { name: "Fresh Mint Margarita", price: 220, photo: IMG_DRINK },
+    ],
+  },
+];
+
+for (let restId = 2; restId <= 11; restId += 1) {
+  const existingCats = new Set(
+    MOCK_MENU_ITEMS.filter((m) => m.restaurant_id === restId).map((m) =>
+      String(m.category_name || "").toLowerCase()
+    )
+  );
+  let itemSeq = 1;
+  for (const cat of DEMO_CATEGORIES_POOL) {
+    if (existingCats.has(cat.name.toLowerCase())) continue;
+    const catId = 500 + restId * 20 + cat.offset;
+    for (const dish of cat.items) {
+      MOCK_MENU_ITEMS.push(
+        makeItem(
+          5000 + restId * 100 + itemSeq++,
+          restId,
+          catId,
+          cat.name,
+          dish.name,
+          dish.price,
+          dish.photo,
+          { is_popular: dish.is_popular }
+        )
+      );
+    }
+  }
+}

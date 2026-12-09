@@ -33,12 +33,12 @@ export function BannerCarousel() {
   };
 
   return (
-    <section aria-label="Featured promotions" className="relative overflow-hidden rounded-2xl border border-border bg-text shadow-[var(--shadow-card)]">
+    <section aria-label="Featured promotions" className="group relative overflow-hidden rounded-2xl border border-border bg-text shadow-[var(--shadow-card)]">
       <div className="relative h-48 sm:h-64 w-full">
         <img
           src={current.image}
           alt={current.title || "FoodMate promotion"}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent" />
 

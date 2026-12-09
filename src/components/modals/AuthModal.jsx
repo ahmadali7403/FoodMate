@@ -21,6 +21,8 @@ import { Modal } from "@/components/ui/Modal";
 import { FoodMateLogo } from "@/components/brand/FoodMateLogo";
 import { useUIStore } from "@/store/useUIStore";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useAuthBanner } from "@/lib/hooks/useDiscovery";
+import { DEFAULT_AUTH_BANNER } from "@/lib/api/mappers";
 import {
   forgotPassword,
   requestOtpSignin,
@@ -116,6 +118,8 @@ export function AuthModal() {
     addToast,
   } = useUIStore();
   const setSession = useAuthStore((s) => s.setSession);
+  const { data: authBannerData = DEFAULT_AUTH_BANNER } = useAuthBanner();
+  const hasAuthBanner = Boolean(authBannerData?.authBanner);
 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
@@ -330,36 +334,65 @@ export function AuthModal() {
       maxWidth="max-w-3xl"
     >
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
-        {/* Left Pink Panel */}
-        <div className="hidden md:flex md:col-span-5 flex-col justify-between rounded-2xl bg-gradient-to-br from-pinkSoft via-[#FDE8EC] to-[#FFF5F7] p-6 border border-primary/15">
-          <div className="space-y-4">
+        {/* Left Pink / Admin-Configurable Banner Panel */}
+        <div
+          className={`group hidden md:flex md:col-span-5 relative overflow-hidden flex-col justify-between rounded-2xl p-6 border ${
+            hasAuthBanner
+              ? "bg-[#141820] border-border text-white"
+              : "bg-gradient-to-br from-pinkSoft via-[#FDE8EC] to-[#FFF5F7] border-primary/15 text-text"
+          }`}
+        >
+          {hasAuthBanner && (
+            <>
+              <img
+                src={authBannerData.authBanner}
+                alt="FoodMate welcome banner"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/45"
+              />
+            </>
+          )}
+
+          <div className="relative space-y-4">
             <FoodMateLogo asLink={false} />
             <div className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-[11px] font-bold text-primary shadow-sm">
               <Sparkles className="h-3.5 w-3.5 text-orange" />
-              Welcome Offer
+              {authBannerData.authBadge}
             </div>
-            <h2 className="text-xl font-bold text-text leading-snug">
-              Sign up and get 30% off your first 3 orders
+            <h2
+              className={`text-xl font-bold leading-snug ${
+                hasAuthBanner ? "text-white" : "text-text"
+              }`}
+            >
+              {authBannerData.authTitle}
             </h2>
-            <p className="text-xs text-muted leading-relaxed">
-              Order from your favorite Pakistani restaurants and home chefs with
-              fast delivery and Cash on Delivery.
+            <p
+              className={`text-xs leading-relaxed ${
+                hasAuthBanner ? "text-white/85" : "text-muted"
+              }`}
+            >
+              {authBannerData.authSubtitle}
             </p>
           </div>
 
-          <ul className="space-y-2.5 text-xs text-text pt-6">
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
-              <span>Automatic 30% off first 3 orders</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
-              <span>Save Home &amp; Work addresses</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
-              <span>Live order tracking &amp; restaurant chat</span>
-            </li>
+          <ul
+            className={`relative space-y-2.5 text-xs pt-6 ${
+              hasAuthBanner ? "text-white" : "text-text"
+            }`}
+          >
+            {(authBannerData.authBullets || []).map((bullet, idx) => (
+              <li key={idx} className="flex items-center gap-2">
+                <CheckCircle2
+                  className={`h-4 w-4 shrink-0 ${
+                    hasAuthBanner ? "text-amber-400" : "text-primary"
+                  }`}
+                />
+                <span>{bullet}</span>
+              </li>
+            ))}
           </ul>
         </div>
 

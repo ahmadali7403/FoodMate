@@ -37,6 +37,27 @@ export function handleRestaurantsMock(endpoint, { params }) {
     };
   }
 
+  if (endpoint === "get_auth_banner.php") {
+    return {
+      status: 200,
+      data: {
+        success: true,
+        auth: {
+          auth_banner: null,
+          auth_badge: "Welcome Offer",
+          auth_title: "Sign up and get 30% off your first 3 orders",
+          auth_subtitle:
+            "Order from your favorite Pakistani restaurants and home chefs with fast delivery and Cash on Delivery.",
+          auth_bullets: [
+            "Automatic 30% off first 3 orders",
+            "Save Home & Work addresses",
+            "Live order tracking & restaurant chat",
+          ],
+        },
+      },
+    };
+  }
+
   if (endpoint === "get_brands.php") {
     return { status: 200, data: { success: true, brands: emptyArea ? [] : MOCK_BRANDS } };
   }

@@ -359,11 +359,11 @@ export function LandingHero({ addressInputRef }) {
               <div className="grid grid-cols-12 gap-3 sm:gap-4 items-center">
                 {/* Large Left Dish */}
                 <div className="col-span-7 space-y-3 sm:space-y-4">
-                  <div className="relative overflow-hidden rounded-2xl border-4 border-surface shadow-xl aspect-[4/4.3]">
+                  <div className="group relative overflow-hidden rounded-2xl border-4 border-surface shadow-xl aspect-[4/4.3]">
                     <img
                       src={homeImages.heroMain}
                       alt={homeImages.heroMainTitle || "Featured Pakistani Dish"}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-3.5 text-white">
                       <p className="text-xs font-bold">{homeImages.heroMainTitle}</p>
@@ -376,18 +376,18 @@ export function LandingHero({ addressInputRef }) {
 
                 {/* Right Stacked Dishes */}
                 <div className="col-span-5 space-y-3 sm:space-y-4">
-                  <div className="relative overflow-hidden rounded-2xl border-4 border-surface shadow-xl aspect-square">
+                  <div className="group relative overflow-hidden rounded-2xl border-4 border-surface shadow-xl aspect-square">
                     <img
                       src={homeImages.heroTopRight}
                       alt="Sizzling Lahori Karahi"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                   </div>
-                  <div className="relative overflow-hidden rounded-2xl border-4 border-surface shadow-xl aspect-[4/3.2]">
+                  <div className="group relative overflow-hidden rounded-2xl border-4 border-surface shadow-xl aspect-[4/3.2]">
                     <img
                       src={homeImages.heroBottomRight}
                       alt="Charcoal Seekh Kabab & BBQ"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                   </div>
                 </div>
